@@ -1,0 +1,2186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aventura Medieval - Versión Mejorada</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-pergamino: #f4ede4;
+            --color-texto: #2c1810;
+            --color-titulo: #8b0000;
+            --color-subtitulo: #5c3d3d;
+            --color-borde: #8b7355;
+            --color-fondo-caja: #e8dcc4;
+            --color-acento: #a0522d;
+            --color-exito: #2d5016;
+            --color-peligro: #8b0000;
+            --color-neutral: #5c4033;
+            --font-serif: 'Georgia', 'Garamond', serif;
+            --font-sans: 'Segoe UI', 'Trebuchet MS', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            color: var(--color-texto);
+            background: linear-gradient(135deg, #2c2420 0%, #1a1410 100%);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* ==================== CONTENEDOR PRINCIPAL ==================== */
+        .juego-contenedor {
+            display: grid;
+            grid-template-columns: 280px 1fr 280px;
+            gap: 0;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+        }
+
+        /* ==================== PANELES ==================== */
+        .panel {
+            background: var(--color-pergamino);
+            border: none;
+            border-right: 3px solid var(--color-borde);
+            padding: 1.5rem;
+            box-shadow: none;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            height: 100vh;
+        }
+
+        .panel-izquierdo {
+            grid-column: 1;
+            border-left: none;
+        }
+
+        .panel-central {
+            grid-column: 2;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-right: 3px solid var(--color-borde);
+            padding: 1rem;
+        }
+
+        .panel-derecho {
+            grid-column: 3;
+            border-right: none;
+        }
+
+        /* ==================== ENCABEZADOS ==================== */
+        h1, h2, h3 {
+            font-family: var(--font-serif);
+            color: var(--color-titulo);
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            text-align: center;
+            border-bottom: 3px solid var(--color-titulo);
+            padding-bottom: 0.8rem;
+        }
+
+        h2 {
+            font-size: 1.3rem;
+            color: var(--color-acento);
+            margin-top: 1rem;
+            border-left: 4px solid var(--color-acento);
+            padding-left: 0.8rem;
+        }
+
+        h3 {
+            font-size: 1.1rem;
+            color: var(--color-subtitulo);
+            margin-top: 1rem;
+        }
+
+        /* ==================== SECCIONES ==================== */
+        .seccion {
+            display: none;
+        }
+
+        .seccion.activa {
+            display: block;
+        }
+
+        /* ==================== PANTALLA DE INICIO ==================== */
+        .inicio-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            padding: 2rem 1.5rem;
+            text-align: center;
+        }
+
+        .titulo-juego {
+            font-family: var(--font-serif);
+            font-size: 2.5rem;
+            color: var(--color-titulo);
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .subtitulo-juego {
+            color: var(--color-subtitulo);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            font-style: italic;
+        }
+
+        .botones-inicio {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 2rem;
+            width: 100%;
+        }
+
+        /* ==================== SELECCIÓN DE CLASE ==================== */
+        .clases-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .clase-card {
+            background: white;
+            border: 3px solid var(--color-borde);
+            border-radius: 6px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .clase-card:hover {
+            border-color: var(--color-acento);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(160, 82, 45, 0.3);
+        }
+
+        .clase-card.seleccionada {
+            border-color: var(--color-titulo);
+            background: #fff8f0;
+            box-shadow: 0 0 20px rgba(139, 0, 0, 0.3);
+        }
+
+        .clase-emoji {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .clase-nombre {
+            font-family: var(--font-serif);
+            font-size: 1.3rem;
+            color: var(--color-titulo);
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .clase-descripcion {
+            font-size: 0.9rem;
+            color: var(--color-subtitulo);
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        .clase-bonus {
+            background: var(--color-fondo-caja);
+            padding: 0.8rem;
+            border-radius: 3px;
+            font-size: 0.85rem;
+            color: var(--color-acento);
+            font-weight: bold;
+        }
+
+        /* ==================== FORMULARIOS ==================== */
+        .formulario-grupo {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            color: var(--color-titulo);
+            margin-bottom: 0.4rem;
+            font-size: 0.95rem;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 0.7rem;
+            border: 1px solid var(--color-borde);
+            border-radius: 3px;
+            font-family: var(--font-sans);
+            background: white;
+            color: var(--color-texto);
+            font-size: 1rem;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--color-acento);
+            box-shadow: 0 0 5px rgba(160, 82, 45, 0.3);
+        }
+
+        /* ==================== BOTONES ==================== */
+        button {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 3px;
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primario {
+            background: var(--color-titulo);
+            color: white;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .btn-primario:hover {
+            background: #a00000;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(139, 0, 0, 0.3);
+        }
+
+        .btn-secundario {
+            background: var(--color-acento);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-secundario:hover {
+            background: #8b4513;
+        }
+
+        .btn-pequeno {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+            width: auto;
+        }
+
+        .btn-exito {
+            background: #2d5016;
+            color: white;
+        }
+
+        .btn-exito:hover {
+            background: #3d6b1e;
+        }
+
+        .btn-peligro {
+            background: #8b0000;
+            color: white;
+        }
+
+        .btn-peligro:hover {
+            background: #a00000;
+        }
+
+        /* ==================== CANVAS DE MAPA ==================== */
+        .mapa-canvas-container {
+            flex: 1;
+            background: #2c2420;
+            border: 3px solid var(--color-borde);
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #mapa-canvas {
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        .controles-mapa {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            padding: 0.5rem;
+            border-radius: 4px;
+            display: flex;
+            gap: 0.5rem;
+            z-index: 10;
+        }
+
+        .btn-control {
+            background: var(--color-acento);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-control:hover {
+            background: #8b4513;
+            transform: scale(1.1);
+        }
+
+        .coordenadas-display {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        /* ==================== BARRA DE XP MEJORADA ==================== */
+        .xp-display-mejorada {
+            background: linear-gradient(135deg, #1a1410, #2c2420);
+            border: 3px solid var(--color-acento);
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .xp-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+            color: white;
+        }
+
+        .xp-nivel {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #FFD700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .xp-progreso-label {
+            font-size: 0.9rem;
+            color: #e0d0c0;
+        }
+
+        .xp-barra-container {
+            position: relative;
+            width: 100%;
+            height: 30px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--color-acento);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        .xp-barra-relleno {
+            height: 100%;
+            background: linear-gradient(90deg, #4a9d2e, #6bbd3e, #8fd355);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 0 10px rgba(106, 189, 62, 0.5);
+        }
+
+        .xp-barra-relleno::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), transparent);
+            border-radius: 15px 15px 0 0;
+        }
+
+        .xp-texto-barra {
+            position: relative;
+            z-index: 2;
+            color: white;
+            font-size: 0.85rem;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        /* ==================== TARJETA DE PERSONAJE ==================== */
+        .tarjeta-personaje {
+            background: linear-gradient(135deg, #fff8f0, #ffe8d0);
+            border: 3px solid var(--color-acento);
+            border-radius: 6px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .nombre-personaje {
+            font-family: var(--font-serif);
+            font-size: 1.4rem;
+            color: var(--color-titulo);
+            margin-bottom: 0.3rem;
+            text-align: center;
+        }
+
+        .clase-personaje {
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--color-acento);
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .barra-vida {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border: 2px solid var(--color-borde);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 0.8rem;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .barra-vida-relleno {
+            height: 100%;
+            background: linear-gradient(90deg, #2d5016, #4a7c24, #5c8f2e);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px rgba(74, 124, 36, 0.5);
+        }
+
+        .barra-vida-relleno.critico {
+            background: linear-gradient(90deg, #8b0000, #cc0000);
+            animation: pulso 1s infinite;
+        }
+
+        @keyframes pulso {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .moneda-display {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            border: 2px solid #b8860b;
+            border-radius: 4px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .moneda-cantidad {
+            font-family: 'Courier New', monospace;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #8b6f47;
+        }
+
+        .atributo {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+        }
+
+        .atributo-nombre {
+            font-weight: bold;
+            color: var(--color-acento);
+        }
+
+        .atributo-valor {
+            text-align: right;
+            background: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 2px;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* ==================== NARRADOR ==================== */
+        .narrador {
+            background: #fff8f0;
+            border: 2px solid var(--color-titulo);
+            border-radius: 4px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            min-height: 100px;
+            font-style: italic;
+            color: var(--color-texto);
+            line-height: 1.8;
+        }
+
+        /* ==================== COMBATE ==================== */
+        .combate-contenedor {
+            background: #fff0e6;
+            border: 3px solid var(--color-peligro);
+            border-radius: 4px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .combate-titulo {
+            color: var(--color-peligro);
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .combatiente {
+            margin-bottom: 1rem;
+        }
+
+        .combatiente-nombre {
+            font-weight: bold;
+            color: var(--color-titulo);
+            margin-bottom: 0.5rem;
+        }
+
+        #log-combate {
+            background: white;
+            padding: 1rem;
+            border-radius: 3px;
+            margin: 1rem 0;
+            min-height: 80px;
+            max-height: 150px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+        }
+
+        /* ==================== INVENTARIO ==================== */
+        .inventario-lista {
+            background: white;
+            border: 1px solid var(--color-borde);
+            border-radius: 3px;
+            padding: 1rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .item-inventario {
+            padding: 0.8rem;
+            border-bottom: 1px solid var(--color-fondo-caja);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s ease;
+        }
+
+        .item-inventario:hover {
+            background: var(--color-fondo-caja);
+        }
+
+        .item-nombre {
+            font-weight: bold;
+            color: var(--color-acento);
+            flex: 1;
+        }
+
+        .item-cantidad {
+            background: var(--color-fondo-caja);
+            padding: 0.3rem 0.6rem;
+            border-radius: 2px;
+            font-size: 0.9rem;
+        }
+
+        /* ==================== MODAL GUARDADOS ==================== */
+        .modal-guardados {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-guardados.activo {
+            display: flex;
+        }
+
+        .modal-guardados-contenido {
+            background: var(--color-pergamino);
+            border: 3px solid var(--color-titulo);
+            border-radius: 8px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-guardados-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 3px solid var(--color-titulo);
+            padding-bottom: 1rem;
+        }
+
+        .modal-guardados-titulo {
+            font-family: var(--font-serif);
+            font-size: 1.8rem;
+            color: var(--color-titulo);
+        }
+
+        .modal-guardados-cerrar {
+            background: var(--color-titulo);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+
+        .modal-guardados-cerrar:hover {
+            background: #a00000;
+            transform: rotate(90deg);
+        }
+
+        .guardado-item {
+            background: white;
+            border: 2px solid var(--color-borde);
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .guardado-item:hover {
+            border-color: var(--color-acento);
+            box-shadow: 0 3px 10px rgba(160, 82, 45, 0.2);
+            transform: translateX(5px);
+        }
+
+        .guardado-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+
+        .guardado-nombre {
+            font-family: var(--font-serif);
+            font-size: 1.2rem;
+            color: var(--color-titulo);
+            font-weight: bold;
+        }
+
+        .guardado-fecha {
+            font-size: 0.85rem;
+            color: var(--color-subtitulo);
+        }
+
+        .guardado-info {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .guardado-stat {
+            background: var(--color-fondo-caja);
+            padding: 0.5rem;
+            border-radius: 3px;
+            text-align: center;
+        }
+
+        .guardado-stat-valor {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--color-titulo);
+        }
+
+        .guardado-stat-label {
+            font-size: 0.75rem;
+            color: var(--color-subtitulo);
+        }
+
+        .guardado-acciones {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .guardado-btn {
+            flex: 1;
+            padding: 0.6rem;
+            border: none;
+            border-radius: 3px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        .guardado-btn-cargar {
+            background: var(--color-exito);
+            color: white;
+        }
+
+        .guardado-btn-cargar:hover {
+            background: #3d6b1e;
+        }
+
+        .guardado-btn-eliminar {
+            background: var(--color-peligro);
+            color: white;
+        }
+
+        .guardado-btn-eliminar:hover {
+            background: #a00000;
+        }
+
+        .guardado-vacio {
+            background: var(--color-fondo-caja);
+            border: 2px dashed var(--color-borde);
+            border-radius: 6px;
+            padding: 2rem;
+            text-align: center;
+            color: var(--color-subtitulo);
+            font-style: italic;
+        }
+
+        .guardado-nuevo {
+            background: linear-gradient(135deg, var(--color-exito), #3d6b1e);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .guardado-nuevo:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(45, 80, 22, 0.4);
+        }
+
+        /* ==================== MODAL SELECCIÓN GUARDADO ==================== */
+        .modal-seleccion-guardado {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1001;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-seleccion-guardado.activo {
+            display: flex;
+        }
+
+        .modal-seleccion-contenido {
+            background: var(--color-pergamino);
+            border: 3px solid var(--color-peligro);
+            border-radius: 8px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-seleccion-titulo {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            color: var(--color-peligro);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .modal-seleccion-mensaje {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: var(--color-texto);
+            line-height: 1.6;
+        }
+
+        .modal-seleccion-lista {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 1200px) {
+            .juego-contenedor {
+                grid-template-columns: 250px 1fr 250px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .juego-contenedor {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1fr auto;
+                height: auto;
+            }
+
+            .panel {
+                height: auto;
+                max-height: 40vh;
+            }
+
+            .panel-central {
+                height: 60vh;
+            }
+        }
+
+        /* ==================== SCROLLBAR ==================== */
+        .panel::-webkit-scrollbar,
+        .inventario-lista::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .panel::-webkit-scrollbar-track,
+        .inventario-lista::-webkit-scrollbar-track {
+            background: var(--color-fondo-caja);
+        }
+
+        .panel::-webkit-scrollbar-thumb,
+        .inventario-lista::-webkit-scrollbar-thumb {
+            background: var(--color-borde);
+            border-radius: 4px;
+        }
+
+        .panel::-webkit-scrollbar-thumb:hover,
+        .inventario-lista::-webkit-scrollbar-thumb:hover {
+            background: var(--color-acento);
+        }
+
+        /* ==================== ANIMACIONES ==================== */
+        @keyframes aparicion {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .seccion.activa {
+            animation: aparicion 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="juego-contenedor">
+        <!-- ==================== PANEL IZQUIERDO ==================== -->
+        <div class="panel panel-izquierdo">
+            <!-- PANTALLA DE INICIO -->
+            <div id="seccion-inicio" class="seccion activa">
+                <div class="inicio-container">
+                    <div class="titulo-juego">⚔️ AVENTURA MEDIEVAL ⚔️</div>
+                    <div class="subtitulo-juego">Juego de Rol Épico</div>
+                    <p style="margin-bottom: 2rem; font-size: 0.95rem;">Explora un mundo infinito, elige tu clase y conquista mazmorras.</p>
+                    
+                    <button class="btn-primario" onclick="mostrarFormularioPersonaje()">⚔️ Crear Personaje</button>
+                    <button class="btn-secundario btn-pequeno" onclick="abrirModalGuardados()" style="width: 100%; margin-top: 0.5rem;">📂 Cargar Guardado</button>
+                </div>
+            </div>
+
+            <!-- FORMULARIO DE PERSONAJE -->
+            <div id="seccion-formulario" class="seccion">
+                <h2>Crear Personaje</h2>
+                
+                <div class="formulario-grupo">
+                    <label for="nombre-personaje">Nombre del Héroe:</label>
+                    <input type="text" id="nombre-personaje" placeholder="Ej: Kael el Valiente">
+                </div>
+
+                <div class="formulario-grupo">
+                    <label>Elige tu Clase:</label>
+                    <div class="clases-container" id="clases-container">
+                        <!-- Se llenará dinámicamente -->
+                    </div>
+                </div>
+
+                <div class="formulario-grupo">
+                    <label>Distribuye 6 puntos (máx. 3 por atributo)</label>
+                    <small style="color: var(--color-subtitulo);">Puntos restantes: <span id="puntos-restantes">6</span></small>
+
+                    <div style="margin-top: 0.8rem;">
+                        <label for="fuerza">⚔️ Fuerza:</label>
+                        <input type="number" id="fuerza" min="0" max="3" value="0" onchange="actualizarPuntos()">
+                    </div>
+
+                    <div style="margin-top: 0.6rem;">
+                        <label for="agilidad">🏃 Agilidad:</label>
+                        <input type="number" id="agilidad" min="0" max="3" value="0" onchange="actualizarPuntos()">
+                    </div>
+
+                    <div style="margin-top: 0.6rem;">
+                        <label for="astucia">🧠 Astucia:</label>
+                        <input type="number" id="astucia" min="0" max="3" value="0" onchange="actualizarPuntos()">
+                    </div>
+
+                    <div style="margin-top: 0.6rem;">
+                        <label for="voluntad">🛡️ Voluntad:</label>
+                        <input type="number" id="voluntad" min="0" max="3" value="0" onchange="actualizarPuntos()">
+                    </div>
+                </div>
+
+                <button class="btn-primario" onclick="crearPersonaje()">🎮 Comenzar Aventura</button>
+            </div>
+
+            <!-- REGISTRO DE JUEGO (reemplaza al panel de personaje) -->
+            <div id="seccion-registro" class="seccion">
+                <h2>📜 Registro de Aventura</h2>
+                <div id="registro-juego" style="font-size: 0.9rem; line-height: 1.6; overflow-y: auto;">
+                    <p style="color: var(--color-subtitulo); font-style: italic;">Esperando acciones del héroe...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== PANEL CENTRAL ==================== -->
+        <div class="panel panel-central">
+            <h1 id="titulo-area">🗺️ Mundo de Aventura</h1>
+
+            <!-- NARRADOR -->
+            <div class="narrador" id="narrador">
+                <p>Bienvenido, valiente aventurero. Tu épica jornada está a punto de comenzar...</p>
+            </div>
+
+            <!-- MAPA CANVAS -->
+            <div id="seccion-mapa" class="seccion activa">
+                <div class="mapa-canvas-container">
+                    <canvas id="mapa-canvas"></canvas>
+                    <div class="coordenadas-display" id="coordenadas">
+                        X: 0, Y: 0
+                    </div>
+                    <div class="controles-mapa">
+                        <button class="btn-control" onclick="moverJugador('arriba')">↑</button>
+                        <button class="btn-control" onclick="moverJugador('abajo')">↓</button>
+                        <button class="btn-control" onclick="moverJugador('izquierda')">←</button>
+                        <button class="btn-control" onclick="moverJugador('derecha')">→</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COMBATE -->
+            <div id="seccion-combate" class="seccion" style="display: none;">
+                <div class="combate-contenedor">
+                    <div class="combate-titulo">⚔️ ¡COMBATE ÉPICO! ⚔️</div>
+                    
+                    <div class="combatiente">
+                        <div class="combatiente-nombre">Tú</div>
+                        <div class="barra-vida" style="height: 25px;">
+                            <div class="barra-vida-relleno" id="barra-vida-combate" style="width: 100%; font-size: 0.85rem;">
+                                <span id="pv-combate">10/10</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="combatiente">
+                        <div class="combatiente-nombre" id="nombre-enemigo">Enemigo</div>
+                        <div class="barra-vida" style="height: 25px;">
+                            <div class="barra-vida-relleno" id="barra-vida-enemigo" style="width: 100%; background: linear-gradient(90deg, #8b0000, #cc0000); font-size: 0.85rem;">
+                                <span id="pv-enemigo">5/5</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="log-combate">
+                        <p style="color: var(--color-titulo); margin-bottom: 0.5rem;"><strong>¡Encuentro enemigo!</strong></p>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                        <button class="btn-exito btn-pequeno" onclick="atacar()">⚔️ Atacar</button>
+                        <button class="btn-secundario btn-pequeno" onclick="esquivar()">🛡️ Defender</button>
+                        <button class="btn-secundario btn-pequeno" onclick="habilidadEspecial()">✨ Habilidad</button>
+                        <button class="btn-secundario btn-pequeno" onclick="huir()">🏃 Huir</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACCIONES -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 1rem;">
+                <button class="btn-secundario btn-pequeno" onclick="descansarPosar()">🛏️ Descansar</button>
+                <button class="btn-secundario btn-pequeno" onclick="buscarTesoro()">💎 Buscar</button>
+                <button class="btn-secundario btn-pequeno" onclick="explorar()">🗺️ Explorar</button>
+                <button class="btn-secundario btn-pequeno" onclick="verEstadisticas()">📊 Stats</button>
+            </div>
+        </div>
+
+        <!-- ==================== PANEL DERECHO ==================== -->
+        <div class="panel panel-derecho">
+            <div class="tarjeta-personaje">
+                <div class="nombre-personaje" id="nombre-mostrado">--</div>
+                <div class="clase-personaje" id="clase-mostrada">--</div>
+                
+                <!-- BARRA DE XP MEJORADA -->
+                <div class="xp-display-mejorada">
+                    <div class="xp-header">
+                        <div class="xp-nivel">⭐ Nivel <span id="nivel-numero">1</span></div>
+                        <div class="xp-progreso-label" id="xp-label">0/100 XP</div>
+                    </div>
+                    <div class="xp-barra-container">
+                        <div class="xp-barra-relleno" id="xp-barra-relleno" style="width: 0%;">
+                            <span class="xp-texto-barra" id="xp-porcentaje">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MONEDAS -->
+                <div class="moneda-display">
+                    <div class="moneda-cantidad" id="monedas-cantidad">0 ⚜️</div>
+                </div>
+                
+                <h3>Puntos de Vida</h3>
+                <div class="barra-vida">
+                    <div class="barra-vida-relleno" id="barra-vida" style="width: 100%;">
+                        <span id="pv-texto">10/10</span>
+                    </div>
+                </div>
+
+                <h3>Atributos</h3>
+                <div class="atributo">
+                    <div class="atributo-nombre">⚔️ Fuerza</div>
+                    <div class="atributo-valor" id="val-fuerza">0</div>
+                </div>
+                <div class="atributo">
+                    <div class="atributo-nombre">🏃 Agilidad</div>
+                    <div class="atributo-valor" id="val-agilidad">0</div>
+                </div>
+                <div class="atributo">
+                    <div class="atributo-nombre">🧠 Astucia</div>
+                    <div class="atributo-valor" id="val-astucia">0</div>
+                </div>
+                <div class="atributo">
+                    <div class="atributo-nombre">🛡️ Voluntad</div>
+                    <div class="atributo-valor" id="val-voluntad">0</div>
+                </div>
+
+                <h3 style="margin-top: 1rem;">Inventario (<span id="peso-inventario">0</span>/20)</h3>
+                <div class="inventario-lista" id="inventario-lista">
+                    <!-- Se llenará dinámicamente -->
+                </div>
+
+                <h3 style="margin-top: 1rem;">📊 Estadísticas</h3>
+                <div id="estadisticas">
+                    <div class="atributo">
+                        <div style="font-weight: bold;">⚔️ Enemigos</div>
+                        <div id="enemigos-derrotados">0</div>
+                    </div>
+                    <div class="atributo">
+                        <div style="font-weight: bold;">💎 Tesoros</div>
+                        <div id="tesoros-encontrados">0</div>
+                    </div>
+                    <div class="atributo">
+                        <div style="font-weight: bold;">🗺️ Explorado</div>
+                        <div id="zonas-exploradas">0</div>
+                    </div>
+                </div>
+
+                <button class="btn-secundario" onclick="abrirModalGuardadoRapido()" style="margin-top: 1rem; font-size: 0.9rem;">💾 Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL DE GUARDADOS ==================== -->
+    <div id="modal-guardados" class="modal-guardados">
+        <div class="modal-guardados-contenido">
+            <div class="modal-guardados-header">
+                <h2 class="modal-guardados-titulo">💾 Partidas Guardadas</h2>
+                <button class="modal-guardados-cerrar" onclick="cerrarModalGuardados()">✕</button>
+            </div>
+
+            <div id="lista-guardados">
+                <!-- Se llenará dinámicamente -->
+            </div>
+
+            <button class="guardado-nuevo" onclick="cerrarModalGuardados()">+ Nueva Partida</button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL SELECCIÓN GUARDADO ==================== -->
+    <div id="modal-seleccion-guardado" class="modal-seleccion-guardado">
+        <div class="modal-seleccion-contenido">
+            <h2 class="modal-seleccion-titulo">⚠️ Límite de Guardados</h2>
+            <p class="modal-seleccion-mensaje">Has alcanzado el máximo de 5 partidas guardadas. Selecciona una partida para eliminar y poder guardar la nueva.</p>
+            
+            <div class="modal-seleccion-lista" id="lista-guardados-eliminar">
+                <!-- Se llenará dinámicamente -->
+            </div>
+
+            <button class="btn-secundario" onclick="cerrarModalSeleccion()" style="width: 100%;">Cancelar</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== CLASES DE PERSONAJE ====================
+        const CLASES = {
+            infanteria: {
+                nombre: 'Infantería',
+                emoji: '🛡️',
+                descripcion: 'Guerrero resistente especializado en combate cuerpo a cuerpo',
+                bonusFuerza: 2,
+                bonusVoluntad: 1,
+                bonusPV: 5,
+                habilidad: 'Muro de Escudos',
+                colorClase: '#8b4513'
+            },
+            cazador: {
+                nombre: 'Cazador',
+                emoji: '🏹',
+                descripcion: 'Explorador ágil experto en ataques a distancia',
+                bonusAgilidad: 2,
+                bonusAstucia: 1,
+                bonusCritico: 15,
+                habilidad: 'Disparo Certero',
+                colorClase: '#2d5016'
+            },
+            mago: {
+                nombre: 'Mago',
+                emoji: '🔮',
+                descripcion: 'Místico poderoso que domina las artes arcanas',
+                bonusAstucia: 2,
+                bonusAgilidad: 1,
+                bonusMana: 20,
+                habilidad: 'Bola de Fuego',
+                colorClase: '#4b0082'
+            }
+        };
+
+        // ==================== TIPOS DE TERRENO ====================
+        const TERRENOS = {
+            ciudad: { 
+                emoji: '🏰', 
+                color: '#d4b896', 
+                probabilidad: 0.08,
+                peligrosidad: 0.2,
+                descripcion: 'Ciudad fortificada'
+            },
+            bosque: { 
+                emoji: '🌲', 
+                color: '#4a7c24', 
+                probabilidad: 0.25,
+                peligrosidad: 0.4,
+                descripcion: 'Bosque denso'
+            },
+            montana: { 
+                emoji: '⛰️', 
+                color: '#8b8b8b', 
+                probabilidad: 0.15,
+                peligrosidad: 0.6,
+                descripcion: 'Montañas escarpadas'
+            },
+            mazmorra: { 
+                emoji: '🕳️', 
+                color: '#3d2817', 
+                probabilidad: 0.05,
+                peligrosidad: 0.9,
+                descripcion: 'Mazmorra oscura'
+            },
+            camino: { 
+                emoji: '🛣️', 
+                color: '#c9b896', 
+                probabilidad: 0.20,
+                peligrosidad: 0.3,
+                descripcion: 'Camino despejado'
+            },
+            rio: { 
+                emoji: '💧', 
+                color: '#4a9bd4', 
+                probabilidad: 0.12,
+                peligrosidad: 0.3,
+                descripcion: 'Río cristalino'
+            },
+            desierto: { 
+                emoji: '🏜️', 
+                color: '#e8d4a0', 
+                probabilidad: 0.10,
+                peligrosidad: 0.5,
+                descripcion: 'Desierto árido'
+            },
+            cueva: { 
+                emoji: '⛰️', 
+                color: '#5c4033', 
+                probabilidad: 0.05,
+                peligrosidad: 0.7,
+                descripcion: 'Cueva misteriosa'
+            }
+        };
+
+        // ==================== ENEMIGOS ====================
+        const ENEMIGOS = [
+            { nombre: 'Goblin', pv: 5, ataque: 1, danio: 2, oro: 15, xp: 25, emoji: '👹' },
+            { nombre: 'Orco', pv: 8, ataque: 2, danio: 3, oro: 30, xp: 40, emoji: '👺' },
+            { nombre: 'Esqueleto', pv: 6, ataque: 1, danio: 2, oro: 20, xp: 30, emoji: '💀' },
+            { nombre: 'Lobo', pv: 7, ataque: 2, danio: 2, oro: 25, xp: 35, emoji: '🐺' },
+            { nombre: 'Bandido', pv: 10, ataque: 2, danio: 3, oro: 40, xp: 50, emoji: '🗡️' },
+            { nombre: 'Araña Gigante', pv: 9, ataque: 1, danio: 3, oro: 35, xp: 45, emoji: '🕷️' },
+            { nombre: 'Troll', pv: 15, ataque: 3, danio: 4, oro: 60, xp: 80, emoji: '👹' },
+            { nombre: 'Dragón Menor', pv: 20, ataque: 4, danio: 5, oro: 100, xp: 120, emoji: '🐉' }
+        ];
+
+        // ==================== ESTADO GLOBAL ====================
+        const juego = {
+            personaje: null,
+            claseSeleccionada: null,
+            mapa: new Map(),
+            posX: 0,
+            posY: 0,
+            enCombate: false,
+            enemigo: null,
+            estadisticas: {
+                enemigosDerotados: 0,
+                tesorosEncontrados: 0,
+                zonasExploradas: 0,
+                dineroGanado: 0
+            }
+        };
+
+        // ==================== CANVAS ====================
+        const canvas = document.getElementById('mapa-canvas');
+        const ctx = canvas.getContext('2d');
+        const TILE_SIZE = 45;
+        const RENDER_DISTANCE = 7;
+
+        function inicializarCanvas() {
+            const container = canvas.parentElement;
+            const width = container.clientWidth - 20;
+            const height = container.clientHeight - 20;
+            
+            canvas.width = width;
+            canvas.height = height;
+            
+            generarTerrenoInicial();
+            renderizarMapa();
+        }
+
+        function generarTerrenoInicial() {
+            // Generar terreno inicial alrededor del spawn
+            for (let y = -RENDER_DISTANCE; y <= RENDER_DISTANCE; y++) {
+                for (let x = -RENDER_DISTANCE; x <= RENDER_DISTANCE; x++) {
+                    generarCasilla(x, y);
+                }
+            }
+        }
+
+        function generarCasilla(x, y) {
+            const key = `${x},${y}`;
+            if (juego.mapa.has(key)) return;
+
+            // Spawn point siempre es ciudad
+            if (x === 0 && y === 0) {
+                juego.mapa.set(key, {
+                    tipo: 'ciudad',
+                    visitada: true,
+                    explorada: true
+                });
+                return;
+            }
+
+            // Generación procedural basada en vecinos
+            const vecinos = obtenerVecinos(x, y);
+            let tipoTerreno = seleccionarTerrenoAleatorio(vecinos);
+
+            juego.mapa.set(key, {
+                tipo: tipoTerreno,
+                visitada: false,
+                explorada: false
+            });
+        }
+
+        function obtenerVecinos(x, y) {
+            const vecinos = [];
+            const direcciones = [[-1,0], [1,0], [0,-1], [0,1]];
+            
+            direcciones.forEach(([dx, dy]) => {
+                const key = `${x+dx},${y+dy}`;
+                if (juego.mapa.has(key)) {
+                    vecinos.push(juego.mapa.get(key).tipo);
+                }
+            });
+            
+            return vecinos;
+        }
+
+        function seleccionarTerrenoAleatorio(vecinos) {
+            // Si hay vecinos, influenciar la generación
+            if (vecinos.length > 0) {
+                // Probabilidad de repetir terreno vecino (coherencia)
+                if (Math.random() < 0.4) {
+                    return vecinos[Math.floor(Math.random() * vecinos.length)];
+                }
+            }
+
+            // Selección aleatoria ponderada
+            const rand = Math.random();
+            let acumulado = 0;
+            
+            for (const [tipo, datos] of Object.entries(TERRENOS)) {
+                acumulado += datos.probabilidad;
+                if (rand < acumulado) {
+                    return tipo;
+                }
+            }
+            
+            return 'camino';
+        }
+
+        function renderizarMapa() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const centerX = Math.floor(canvas.width / 2);
+            const centerY = Math.floor(canvas.height / 2);
+            
+            // Renderizar tiles visibles
+            for (let dy = -RENDER_DISTANCE; dy <= RENDER_DISTANCE; dy++) {
+                for (let dx = -RENDER_DISTANCE; dx <= RENDER_DISTANCE; dx++) {
+                    const worldX = juego.posX + dx;
+                    const worldY = juego.posY + dy;
+                    const key = `${worldX},${worldY}`;
+                    
+                    if (!juego.mapa.has(key)) {
+                        generarCasilla(worldX, worldY);
+                    }
+                    
+                    const casilla = juego.mapa.get(key);
+                    const terreno = TERRENOS[casilla.tipo];
+                    
+                    const screenX = centerX + (dx * TILE_SIZE) - (TILE_SIZE / 2);
+                    const screenY = centerY + (dy * TILE_SIZE) - (TILE_SIZE / 2);
+                    
+                    // Fondo
+                    ctx.fillStyle = casilla.visitada ? terreno.color : '#333';
+                    ctx.fillRect(screenX, screenY, TILE_SIZE, TILE_SIZE);
+                    
+                    // Borde
+                    ctx.strokeStyle = '#2c2420';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(screenX, screenY, TILE_SIZE, TILE_SIZE);
+                    
+                    // Emoji si está visitada
+                    if (casilla.visitada) {
+                        ctx.font = '24px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(terreno.emoji, screenX + TILE_SIZE/2, screenY + TILE_SIZE/2);
+                    } else {
+                        ctx.fillStyle = '#666';
+                        ctx.font = '20px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText('?', screenX + TILE_SIZE/2, screenY + TILE_SIZE/2);
+                    }
+                }
+            }
+            
+            // Renderizar jugador (centro)
+            ctx.font = '28px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#fff';
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 3;
+            const jugadorEmoji = juego.personaje?.clase ? CLASES[juego.personaje.clase].emoji : '🧙';
+            ctx.strokeText(jugadorEmoji, centerX, centerY);
+            ctx.fillText(jugadorEmoji, centerX, centerY);
+            
+            actualizarCoordenadasDisplay();
+        }
+
+        function actualizarCoordenadasDisplay() {
+            document.getElementById('coordenadas').textContent = `X: ${juego.posX}, Y: ${juego.posY}`;
+        }
+
+        function moverJugador(direccion) {
+            if (!juego.personaje || juego.enCombate) return;
+            
+            let nuevaX = juego.posX;
+            let nuevaY = juego.posY;
+            
+            switch(direccion) {
+                case 'arriba': nuevaY--; break;
+                case 'abajo': nuevaY++; break;
+                case 'izquierda': nuevaX--; break;
+                case 'derecha': nuevaX++; break;
+            }
+            
+            juego.posX = nuevaX;
+            juego.posY = nuevaY;
+            
+            const key = `${nuevaX},${nuevaY}`;
+            const casilla = juego.mapa.get(key);
+            
+            if (!casilla.visitada) {
+                casilla.visitada = true;
+                casilla.explorada = true;
+                juego.estadisticas.zonasExploradas++;
+                
+                const terreno = TERRENOS[casilla.tipo];
+                agregarRegistro(`Descubriste: ${terreno.descripcion} ${terreno.emoji}`);
+                
+                // Evento según peligrosidad
+                if (Math.random() < terreno.peligrosidad) {
+                    iniciarCombate();
+                } else if (Math.random() < 0.3) {
+                    encontrarTesoro();
+                }
+            }
+            
+            renderizarMapa();
+            actualizar();
+        }
+
+        // ==================== CONTROLES DE TECLADO ====================
+        document.addEventListener('keydown', (e) => {
+            if (juego.enCombate) return;
+            
+            switch(e.key) {
+                case 'ArrowUp': moverJugador('arriba'); break;
+                case 'ArrowDown': moverJugador('abajo'); break;
+                case 'ArrowLeft': moverJugador('izquierda'); break;
+                case 'ArrowRight': moverJugador('derecha'); break;
+            }
+        });
+
+        // ==================== CREACIÓN DE PERSONAJE ====================
+        function mostrarFormularioPersonaje() {
+            mostrarSeccion('seccion-formulario');
+            renderizarClases();
+        }
+
+        function renderizarClases() {
+            const container = document.getElementById('clases-container');
+            container.innerHTML = '';
+            
+            for (const [id, clase] of Object.entries(CLASES)) {
+                const card = document.createElement('div');
+                card.className = 'clase-card';
+                card.onclick = () => seleccionarClase(id);
+                
+                let bonusText = [];
+                if (clase.bonusFuerza) bonusText.push(`+${clase.bonusFuerza} Fuerza`);
+                if (clase.bonusAgilidad) bonusText.push(`+${clase.bonusAgilidad} Agilidad`);
+                if (clase.bonusAstucia) bonusText.push(`+${clase.bonusAstucia} Astucia`);
+                if (clase.bonusVoluntad) bonusText.push(`+${clase.bonusVoluntad} Voluntad`);
+                if (clase.bonusPV) bonusText.push(`+${clase.bonusPV} PV`);
+                
+                card.innerHTML = `
+                    <div class="clase-emoji">${clase.emoji}</div>
+                    <div class="clase-nombre">${clase.nombre}</div>
+                    <div class="clase-descripcion">${clase.descripcion}</div>
+                    <div class="clase-bonus">${bonusText.join(' • ')}<br>⚡ ${clase.habilidad}</div>
+                `;
+                
+                container.appendChild(card);
+            }
+        }
+
+        function seleccionarClase(claseId) {
+            juego.claseSeleccionada = claseId;
+            
+            document.querySelectorAll('.clase-card').forEach(card => {
+                card.classList.remove('seleccionada');
+            });
+            event.currentTarget.classList.add('seleccionada');
+        }
+
+        function actualizarPuntos() {
+            const valores = [
+                parseInt(document.getElementById('fuerza').value) || 0,
+                parseInt(document.getElementById('agilidad').value) || 0,
+                parseInt(document.getElementById('astucia').value) || 0,
+                parseInt(document.getElementById('voluntad').value) || 0
+            ];
+            const usado = valores.reduce((a, b) => a + b, 0);
+            const restantes = 6 - usado;
+            document.getElementById('puntos-restantes').textContent = Math.max(0, restantes);
+        }
+
+        function crearPersonaje() {
+            const nombre = document.getElementById('nombre-personaje').value.trim();
+            if (!nombre) {
+                alert('Por favor ingresa un nombre para tu héroe');
+                return;
+            }
+
+            if (!juego.claseSeleccionada) {
+                alert('Por favor selecciona una clase');
+                return;
+            }
+
+            const fuerza = parseInt(document.getElementById('fuerza').value) || 0;
+            const agilidad = parseInt(document.getElementById('agilidad').value) || 0;
+            const astucia = parseInt(document.getElementById('astucia').value) || 0;
+            const voluntad = parseInt(document.getElementById('voluntad').value) || 0;
+
+            const total = fuerza + agilidad + astucia + voluntad;
+            if (total !== 6) {
+                alert('Debes distribuir exactamente 6 puntos');
+                return;
+            }
+
+            const clase = CLASES[juego.claseSeleccionada];
+            
+            juego.personaje = {
+                nombre,
+                clase: juego.claseSeleccionada,
+                fuerza: fuerza + (clase.bonusFuerza || 0),
+                agilidad: agilidad + (clase.bonusAgilidad || 0),
+                astucia: astucia + (clase.bonusAstucia || 0),
+                voluntad: voluntad + (clase.bonusVoluntad || 0),
+                nivel: 1,
+                xp: 0,
+                xpParaSiguiente: 100,
+                pvMax: 10 + fuerza + (clase.bonusPV || 0),
+                pv: 10 + fuerza + (clase.bonusPV || 0),
+                oro: 100,
+                inventario: []
+            };
+
+            // Marcar posición inicial como visitada
+            const key = '0,0';
+            if (juego.mapa.has(key)) {
+                juego.mapa.get(key).visitada = true;
+            }
+
+            actualizar();
+            mostrarSeccion('seccion-registro');
+            renderizarMapa();
+            
+            agregarRegistro(`${nombre} el ${clase.nombre} comienza su aventura! ${clase.emoji}`, 'exito');
+        }
+
+        // ==================== ACTUALIZACIÓN UI ====================
+        function actualizar() {
+            if (!juego.personaje) return;
+
+            document.getElementById('nombre-mostrado').textContent = juego.personaje.nombre;
+            document.getElementById('clase-mostrada').textContent = `${CLASES[juego.personaje.clase].emoji} ${CLASES[juego.personaje.clase].nombre}`;
+            document.getElementById('monedas-cantidad').textContent = juego.personaje.oro + ' ⚜️';
+            
+            // XP
+            const xpActual = juego.personaje.xp;
+            const xpMax = juego.personaje.xpParaSiguiente;
+            const porcentaje = (xpActual / xpMax) * 100;
+            
+            document.getElementById('nivel-numero').textContent = juego.personaje.nivel;
+            document.getElementById('xp-label').textContent = `${xpActual}/${xpMax} XP`;
+            document.getElementById('xp-barra-relleno').style.width = porcentaje + '%';
+            document.getElementById('xp-porcentaje').textContent = Math.round(porcentaje) + '%';
+            
+            // PV
+            const pvActual = Math.max(0, juego.personaje.pv);
+            document.getElementById('pv-texto').textContent = `${pvActual}/${juego.personaje.pvMax}`;
+            const porcentajePV = (pvActual / juego.personaje.pvMax) * 100;
+            const barraVida = document.getElementById('barra-vida');
+            barraVida.style.width = porcentajePV + '%';
+            barraVida.classList.toggle('critico', pvActual <= juego.personaje.pvMax / 3);
+
+            // Atributos
+            document.getElementById('val-fuerza').textContent = juego.personaje.fuerza;
+            document.getElementById('val-agilidad').textContent = juego.personaje.agilidad;
+            document.getElementById('val-astucia').textContent = juego.personaje.astucia;
+            document.getElementById('val-voluntad').textContent = juego.personaje.voluntad;
+
+            // Inventario
+            actualizarVistaInventario();
+
+            // Estadísticas
+            document.getElementById('enemigos-derrotados').textContent = juego.estadisticas.enemigosDerotados;
+            document.getElementById('tesoros-encontrados').textContent = juego.estadisticas.tesorosEncontrados;
+            document.getElementById('zonas-exploradas').textContent = juego.estadisticas.zonasExploradas;
+        }
+
+        function actualizarVistaInventario() {
+            const lista = document.getElementById('inventario-lista');
+            lista.innerHTML = '';
+
+            if (juego.personaje.inventario.length === 0) {
+                lista.innerHTML = '<div style="padding: 1rem; text-align: center; color: var(--color-subtitulo);">Inventario vacío</div>';
+                return;
+            }
+
+            juego.personaje.inventario.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'item-inventario';
+                div.innerHTML = `
+                    <span class="item-nombre">${item.nombre}</span>
+                    <span class="item-cantidad">x${item.cantidad}</span>
+                `;
+                lista.appendChild(div);
+            });
+
+            document.getElementById('peso-inventario').textContent = juego.personaje.inventario.length;
+        }
+
+        // ==================== COMBATE ====================
+        function iniciarCombate() {
+            juego.enCombate = true;
+            
+            // Seleccionar enemigo apropiado al nivel
+            const enemigosDisponibles = ENEMIGOS.filter(e => 
+                e.xp <= juego.personaje.nivel * 50 + 30
+            );
+            
+            const enemigo = enemigosDisponibles[Math.floor(Math.random() * enemigosDisponibles.length)] || ENEMIGOS[0];
+            
+            // Escalar enemigo
+            const multiplicador = 1 + (juego.personaje.nivel * 0.1);
+            juego.enemigo = {
+                ...enemigo,
+                pv: Math.floor(enemigo.pv * multiplicador),
+                pvMax: Math.floor(enemigo.pv * multiplicador),
+                danio: Math.ceil(enemigo.danio * multiplicador),
+                oro: Math.floor(enemigo.oro * multiplicador),
+                xp: Math.floor(enemigo.xp * multiplicador)
+            };
+
+            document.getElementById('seccion-mapa').style.display = 'none';
+            document.getElementById('seccion-combate').style.display = 'block';
+            
+            document.getElementById('nombre-enemigo').textContent = `${juego.enemigo.emoji} ${juego.enemigo.nombre}`;
+            actualizarBarrasCombate();
+            limpiarLogCombate();
+            agregarLogCombate(`¡${juego.enemigo.nombre} apareció! ${juego.enemigo.emoji}`, 'peligro');
+            
+            agregarRegistro(`⚔️ Combate contra ${juego.enemigo.nombre}!`, 'peligro');
+        }
+
+        function limpiarLogCombate() {
+            document.getElementById('log-combate').innerHTML = '';
+        }
+
+        function agregarLogCombate(texto, tipo = 'normal') {
+            const log = document.getElementById('log-combate');
+            const linea = document.createElement('p');
+            linea.textContent = texto;
+            if (tipo === 'exito') linea.style.color = 'var(--color-exito)';
+            if (tipo === 'peligro') linea.style.color = 'var(--color-peligro)';
+            log.appendChild(linea);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function actualizarBarrasCombate() {
+            // Jugador
+            const pvActual = Math.max(0, juego.personaje.pv);
+            const pvMax = juego.personaje.pvMax;
+            document.getElementById('pv-combate').textContent = `${pvActual}/${pvMax}`;
+            document.getElementById('barra-vida-combate').style.width = (pvActual / pvMax) * 100 + '%';
+
+            // Enemigo
+            const pvEnemigo = Math.max(0, juego.enemigo.pv);
+            const pvEnemigMax = juego.enemigo.pvMax;
+            document.getElementById('pv-enemigo').textContent = `${pvEnemigo}/${pvEnemigMax}`;
+            document.getElementById('barra-vida-enemigo').style.width = (pvEnemigo / pvEnemigMax) * 100 + '%';
+        }
+
+        function tirada(dados = 2) {
+            let suma = 0;
+            for (let i = 0; i < dados; i++) {
+                suma += Math.floor(Math.random() * 6) + 1;
+            }
+            return suma;
+        }
+
+        function atacar() {
+            const tiradaJugador = tirada(2) + juego.personaje.fuerza;
+            const tiradaEnemigo = tirada(1) + juego.enemigo.ataque;
+
+            if (tiradaJugador > tiradaEnemigo) {
+                const danio = 2 + Math.floor(juego.personaje.fuerza / 2);
+                juego.enemigo.pv -= danio;
+                agregarLogCombate(`⚔️ ¡Golpe certero! Causaste ${danio} de daño`, 'exito');
+            } else {
+                agregarLogCombate(`🛡️ El enemigo esquiva tu ataque`, 'neutral');
+                contraataqueEnemigo();
+            }
+
+            verificarFinCombate();
+        }
+
+        function esquivar() {
+            const tiradaJugador = tirada(2) + juego.personaje.agilidad;
+            const tiradaEnemigo = tirada(1) + juego.enemigo.ataque;
+
+            if (tiradaJugador > tiradaEnemigo) {
+                agregarLogCombate(`🏃 ¡Esquivaste el ataque!`, 'exito');
+            } else {
+                const danio = Math.max(1, juego.enemigo.danio - 1);
+                juego.personaje.pv -= danio;
+                agregarLogCombate(`💥 Recibiste ${danio} de daño`, 'peligro');
+            }
+
+            verificarFinCombate();
+        }
+
+        function habilidadEspecial() {
+            const clase = CLASES[juego.personaje.clase];
+            const tiradaJugador = tirada(2) + juego.personaje.astucia;
+
+            if (tiradaJugador >= 7) {
+                let danio = 4 + Math.floor(juego.personaje.astucia / 2);
+                juego.enemigo.pv -= danio;
+                agregarLogCombate(`✨ ¡${clase.habilidad}! Causaste ${danio} de daño`, 'exito');
+            } else {
+                agregarLogCombate(`❌ ¡Habilidad falló!`, 'neutral');
+                contraataqueEnemigo();
+            }
+
+            verificarFinCombate();
+        }
+
+        function huir() {
+            const tiradaJugador = tirada(1) + juego.personaje.agilidad;
+            if (tiradaJugador >= 5) {
+                agregarLogCombate(`🏃 ¡Escapaste del combate!`, 'exito');
+                terminarCombate(null);
+            } else {
+                agregarLogCombate(`❌ No pudiste escapar`, 'neutral');
+                contraataqueEnemigo();
+                verificarFinCombate();
+            }
+        }
+
+        function contraataqueEnemigo() {
+            const danio = juego.enemigo.danio;
+            juego.personaje.pv -= danio;
+            agregarLogCombate(`${juego.enemigo.emoji} ${juego.enemigo.nombre} ataca y causa ${danio} de daño`, 'peligro');
+            actualizarBarrasCombate();
+        }
+
+        function verificarFinCombate() {
+            actualizarBarrasCombate();
+            
+            if (juego.enemigo.pv <= 0) {
+                terminarCombate(true);
+            } else if (juego.personaje.pv <= 0) {
+                terminarCombate(false);
+            }
+        }
+
+        function terminarCombate(victoria) {
+            juego.enCombate = false;
+            
+            if (victoria) {
+                const oroGanado = juego.enemigo.oro;
+                const xpGanado = juego.enemigo.xp;
+                
+                juego.personaje.oro += oroGanado;
+                juego.personaje.xp += xpGanado;
+                juego.estadisticas.enemigosDerotados++;
+                juego.estadisticas.dineroGanado += oroGanado;
+                
+                // Verificar subida de nivel
+                while (juego.personaje.xp >= juego.personaje.xpParaSiguiente) {
+                    subirNivel();
+                }
+                
+                agregarLogCombate(`🎉 ¡Victoria! +${oroGanado}⚜️ +${xpGanado}✦`, 'exito');
+                agregarRegistro(`💰 Derrotaste a ${juego.enemigo.nombre}! +${oroGanado}⚜️ +${xpGanado}✦`, 'exito');
+            } else if (victoria === false) {
+                juego.personaje.pv = juego.personaje.pvMax;
+                agregarLogCombate(`💀 Fuiste derrotado pero sobrevives...`, 'peligro');
+                agregarRegistro(`💀 Fuiste derrotado en combate`, 'peligro');
+            } else {
+                agregarRegistro(`🏃 Escapaste del combate`, 'neutral');
+            }
+
+            setTimeout(() => {
+                document.getElementById('seccion-combate').style.display = 'none';
+                document.getElementById('seccion-mapa').style.display = 'block';
+                actualizar();
+            }, 2000);
+        }
+
+        function subirNivel() {
+            juego.personaje.xp -= juego.personaje.xpParaSiguiente;
+            juego.personaje.nivel++;
+            juego.personaje.xpParaSiguiente = Math.floor(juego.personaje.xpParaSiguiente * 1.3);
+            
+            // Aumentar stats
+            juego.personaje.fuerza++;
+            juego.personaje.agilidad++;
+            juego.personaje.astucia++;
+            juego.personaje.voluntad++;
+            juego.personaje.pvMax += 3;
+            juego.personaje.pv = juego.personaje.pvMax;
+            
+            agregarRegistro(`⭐ ¡NIVEL ${juego.personaje.nivel}! Atributos mejorados`, 'exito');
+        }
+
+        // ==================== ACCIONES ====================
+        function explorar() {
+            const direcciones = ['arriba', 'abajo', 'izquierda', 'derecha'];
+            const dir = direcciones[Math.floor(Math.random() * direcciones.length)];
+            moverJugador(dir);
+        }
+
+        function descansarPosar() {
+            const recuperacion = tirada(1) + 3;
+            juego.personaje.pv = Math.min(juego.personaje.pvMax, juego.personaje.pv + recuperacion);
+            agregarRegistro(`🛏️ Descansaste y recuperaste ${recuperacion} PV`, 'exito');
+            actualizar();
+        }
+
+        function buscarTesoro() {
+            const tiradaJugador = tirada(2) + juego.personaje.astucia;
+            if (tiradaJugador >= 8) {
+                encontrarTesoro();
+            } else {
+                agregarRegistro(`🔍 No encontraste nada valioso`, 'neutral');
+            }
+        }
+
+        function encontrarTesoro() {
+            const oro = tirada(2) * 15;
+            juego.personaje.oro += oro;
+            juego.estadisticas.tesorosEncontrados++;
+            juego.estadisticas.dineroGanado += oro;
+            agregarRegistro(`💎 ¡Encontraste ${oro}⚜️!`, 'exito');
+            actualizar();
+        }
+
+        function verEstadisticas() {
+            alert(`📊 ESTADÍSTICAS\n\nNivel: ${juego.personaje.nivel}\nEnemigos derrotados: ${juego.estadisticas.enemigosDerotados}\nTesoros encontrados: ${juego.estadisticas.tesorosEncontrados}\nZonas exploradas: ${juego.estadisticas.zonasExploradas}\nOro ganado: ${juego.estadisticas.dineroGanado}⚜️`);
+        }
+
+        // ==================== UTILIDADES ====================
+        function mostrarSeccion(id) {
+            document.querySelectorAll('.seccion').forEach(s => s.classList.remove('activa'));
+            const seccion = document.getElementById(id);
+            if (seccion) seccion.classList.add('activa');
+        }
+
+        function agregarRegistro(texto, tipo = 'normal') {
+            const registro = document.getElementById('registro-juego');
+            if (!registro) return;
+            
+            const linea = document.createElement('p');
+            linea.textContent = `${obtenerHora()} ${texto}`;
+            linea.style.borderLeftColor = 
+                tipo === 'exito' ? 'var(--color-exito)' :
+                tipo === 'peligro' ? 'var(--color-peligro)' :
+                'var(--color-neutral)';
+            linea.style.marginBottom = '0.5rem';
+            linea.style.paddingLeft = '0.5rem';
+            linea.style.borderLeft = '3px solid';
+            
+            registro.insertBefore(linea, registro.firstChild);
+            
+            // Limitar a 50 líneas
+            while (registro.children.length > 50) {
+                registro.removeChild(registro.lastChild);
+            }
+        }
+
+        function obtenerHora() {
+            const ahora = new Date();
+            const horas = String(ahora.getHours()).padStart(2, '0');
+            const minutos = String(ahora.getMinutes()).padStart(2, '0');
+            return `[${horas}:${minutos}]`;
+        }
+
+        // ==================== GUARDADO ====================
+        const MAX_GUARDADOS = 5;
+        const KEY_GUARDADOS = 'aventura_medieval_guardados';
+
+        function obtenerGuardados() {
+            const data = localStorage.getItem(KEY_GUARDADOS);
+            return data ? JSON.parse(data) : [];
+        }
+
+        function guardarPartida(guardados) {
+            localStorage.setItem(KEY_GUARDADOS, JSON.stringify(guardados));
+        }
+
+        function generarIdGuardado() {
+            return 'save_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        function abrirModalGuardadoRapido() {
+            const guardados = obtenerGuardados();
+            
+            if (guardados.length >= MAX_GUARDADOS) {
+                // Mostrar modal de selección para eliminar
+                abrirModalSeleccionGuardado();
+            } else {
+                // Guardar directamente
+                guardarProgresoNuevo();
+            }
+        }
+
+        function guardarProgresoNuevo() {
+            if (!juego.personaje) {
+                alert('No hay partida activa para guardar');
+                return;
+            }
+
+            const guardados = obtenerGuardados();
+            const mapaArray = Array.from(juego.mapa.entries());
+            
+            const nuevoGuardado = {
+                id: generarIdGuardado(),
+                fecha: new Date().toISOString(),
+                personaje: juego.personaje,
+                claseSeleccionada: juego.claseSeleccionada,
+                mapa: mapaArray,
+                posX: juego.posX,
+                posY: juego.posY,
+                estadisticas: juego.estadisticas
+            };
+
+            guardados.push(nuevoGuardado);
+            guardarPartida(guardados);
+            
+            agregarRegistro('💾 Progreso guardado exitosamente', 'exito');
+        }
+
+        function abrirModalGuardados() {
+            const modal = document.getElementById('modal-guardados');
+            const lista = document.getElementById('lista-guardados');
+            
+            lista.innerHTML = '';
+            const guardados = obtenerGuardados();
+            
+            if (guardados.length === 0) {
+                lista.innerHTML = `
+                    <div class="guardado-vacio">
+                        <p>No hay partidas guardadas</p>
+                        <p style="margin-top: 1rem;">¡Comienza una nueva aventura!</p>
+                    </div>
+                `;
+            } else {
+                guardados.forEach(guardado => {
+                    const item = crearItemGuardado(guardado);
+                    lista.appendChild(item);
+                });
+            }
+            
+            modal.classList.add('activo');
+        }
+
+        function cerrarModalGuardados() {
+            document.getElementById('modal-guardados').classList.remove('activo');
+        }
+
+        function crearItemGuardado(guardado) {
+            const div = document.createElement('div');
+            div.className = 'guardado-item';
+            
+            const fecha = new Date(guardado.fecha);
+            const fechaFormato = fecha.toLocaleDateString('es-ES', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            
+            const clase = CLASES[guardado.claseSeleccionada];
+            
+            div.innerHTML = `
+                <div class="guardado-item-header">
+                    <div class="guardado-nombre">${clase.emoji} ${guardado.personaje.nombre}</div>
+                    <div class="guardado-fecha">${fechaFormato}</div>
+                </div>
+                <div class="guardado-info">
+                    <div class="guardado-stat">
+                        <div class="guardado-stat-valor">Nv.${guardado.personaje.nivel}</div>
+                        <div class="guardado-stat-label">Nivel</div>
+                    </div>
+                    <div class="guardado-stat">
+                        <div class="guardado-stat-valor">${guardado.personaje.oro}⚜️</div>
+                        <div class="guardado-stat-label">Oro</div>
+                    </div>
+                    <div class="guardado-stat">
+                        <div class="guardado-stat-valor">${guardado.estadisticas.enemigosDerotados}</div>
+                        <div class="guardado-stat-label">Enemigos</div>
+                    </div>
+                    <div class="guardado-stat">
+                        <div class="guardado-stat-valor">${guardado.estadisticas.zonasExploradas}</div>
+                        <div class="guardado-stat-label">Zonas</div>
+                    </div>
+                </div>
+                <div class="guardado-acciones">
+                    <button class="guardado-btn guardado-btn-cargar" onclick="cargarGuardado('${guardado.id}')">
+                        ▶️ Cargar
+                    </button>
+                    <button class="guardado-btn guardado-btn-eliminar" onclick="eliminarGuardado('${guardado.id}')">
+                        🗑️ Eliminar
+                    </button>
+                </div>
+            `;
+            
+            return div;
+        }
+
+        function cargarGuardado(id) {
+            const guardados = obtenerGuardados();
+            const guardado = guardados.find(g => g.id === id);
+            
+            if (!guardado) {
+                alert('Error: Guardado no encontrado');
+                return;
+            }
+
+            juego.personaje = guardado.personaje;
+            juego.claseSeleccionada = guardado.claseSeleccionada;
+            juego.mapa = new Map(guardado.mapa);
+            juego.posX = guardado.posX;
+            juego.posY = guardado.posY;
+            juego.estadisticas = guardado.estadisticas;
+
+            cerrarModalGuardados();
+            mostrarSeccion('seccion-registro');
+            actualizar();
+            renderizarMapa();
+            agregarRegistro('✅ Partida cargada exitosamente', 'exito');
+        }
+
+        function eliminarGuardado(id) {
+            if (!confirm('¿Estás seguro de eliminar esta partida?')) {
+                return;
+            }
+
+            let guardados = obtenerGuardados();
+            guardados = guardados.filter(g => g.id !== id);
+            guardarPartida(guardados);
+            
+            abrirModalGuardados();
+            agregarRegistro('🗑️ Partida eliminada', 'neutral');
+        }
+
+        function abrirModalSeleccionGuardado() {
+            const modal = document.getElementById('modal-seleccion-guardado');
+            const lista = document.getElementById('lista-guardados-eliminar');
+            
+            lista.innerHTML = '';
+            const guardados = obtenerGuardados();
+            
+            guardados.forEach(guardado => {
+                const item = crearItemGuardadoParaEliminar(guardado);
+                lista.appendChild(item);
+            });
+            
+            modal.classList.add('activo');
+        }
+
+        function cerrarModalSeleccion() {
+            document.getElementById('modal-seleccion-guardado').classList.remove('activo');
+        }
+
+        function crearItemGuardadoParaEliminar(guardado) {
+            const div = document.createElement('div');
+            div.className = 'guardado-item';
+            div.style.cursor = 'pointer';
+            
+            const fecha = new Date(guardado.fecha);
+            const fechaFormato = fecha.toLocaleDateString('es-ES', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+            
+            const clase = CLASES[guardado.claseSeleccionada];
+            
+            div.innerHTML = `
+                <div class="guardado-item-header">
+                    <div class="guardado-nombre">${clase.emoji} ${guardado.personaje.nombre}</div>
+                    <div class="guardado-fecha">${fechaFormato}</div>
+                </div>
+                <div class="guardado-info">
+                    <div class="guardado-stat">
+                        <div class="guardado-stat-valor">Nv.${guardado.personaje.nivel}</div>
+                        <div class="guardado-stat-label">Nivel</div>
+                    </div>
+                    <div class="guardado-stat">
+                        <div class="guardado-stat-valor">${guardado.personaje.oro}⚜️</div>
+                        <div class="guardado-stat-label">Oro</div>
+                    </div>
+                    <div class="guardado-stat">
+                        <div class="guardado-stat-valor">${guardado.estadisticas.enemigosDerotados}</div>
+                        <div class="guardado-stat-label">Enemigos</div>
+                    </div>
+                    <div class="guardado-stat">
+                        <div class="guardado-stat-valor">${guardado.estadisticas.zonasExploradas}</div>
+                        <div class="guardado-stat-label">Zonas</div>
+                    </div>
+                </div>
+            `;
+            
+            div.onclick = () => {
+                if (confirm(`¿Eliminar la partida de ${guardado.personaje.nombre} para guardar la nueva?`)) {
+                    let guardados = obtenerGuardados();
+                    guardados = guardados.filter(g => g.id !== guardado.id);
+                    guardarPartida(guardados);
+                    
+                    cerrarModalSeleccion();
+                    guardarProgresoNuevo();
+                }
+            };
+            
+            return div;
+        }
+
+        // ==================== INICIALIZACIÓN ====================
+        window.addEventListener('load', () => {
+            inicializarCanvas();
+            mostrarSeccion('seccion-inicio');
+        });
+
+        window.addEventListener('resize', () => {
+            inicializarCanvas();
+        });
+    </script>
+</body>
+</html>
